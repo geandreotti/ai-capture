@@ -1,6 +1,6 @@
 # AI Capture & Visual Pipeline
 
-`com.chromehypercube.ai-capture` · versão 1.7.0 · Unity 2022.3 ou mais nova (testado no Unity 6)
+`com.chromehypercube.ai-capture` · versão 1.8.0 · Unity 2022.3 ou mais nova (testado no Unity 6)
 
 Pacote de Editor para Unity que deixa a interface do seu jogo **verificável por pessoas e por agentes de IA**: roda roteiros de captura de tela, compara cada tela com uma imagem aprovada, explica em texto o que mudou e onde, e gera um contexto compacto das cenas e prefabs para um agente ler sem abrir arquivos YAML enormes.
 
@@ -15,7 +15,7 @@ Pacote de Editor para Unity que deixa a interface do seu jogo **verificável por
 | **Contexto do projeto para IA** | A pasta `AIContext/` descreve cada prefab e resume cada cena em poucos KB, e se atualiza sozinha. |
 | **Cena → prefabs com segurança** | Sugere grupos que deveriam virar prefab, analisa referências para fora do grupo e converte, pelo menu ou por agente. |
 | **API para agentes** | `AICaptureAgentAPI`: métodos que recebem texto e devolvem JSON, para usar com MCP for Unity, Unity CLI ou qualquer ferramenta que rode C# no Editor. |
-| **Limpeza automática** | A pasta de saída temporária não cresce sem limite (ver [Onde ficam os arquivos](#onde-ficam-os-arquivos)). |
+| **Limpeza automática** | As capturas não se acumulam: nem na pasta temporária, nem nas pastas de capturas do projeto (ver [Limpeza das capturas](#limpeza-das-capturas)). |
 
 ---
 
@@ -24,10 +24,10 @@ Pacote de Editor para Unity que deixa a interface do seu jogo **verificável por
 **Pelo Git (recomendado).** No `Packages/manifest.json` do projeto:
 
 ```json
-"com.chromehypercube.ai-capture": "https://github.com/geandreotti/ai-capture.git#v1.7.0"
+"com.chromehypercube.ai-capture": "https://github.com/geandreotti/ai-capture.git#v1.8.0"
 ```
 
-ou Window → Package Manager → `+` → *Add package from git URL…* com o mesmo endereço. A tag (`#v1.7.0`) fixa a versão; sem ela, o projeto pega o último commit da `main`. Repositório privado precisa de login no Git da máquina (o Package Manager usa o Git do sistema).
+ou Window → Package Manager → `+` → *Add package from git URL…* com o mesmo endereço. A tag (`#v1.8.0`) fixa a versão; sem ela, o projeto pega o último commit da `main`. Repositório privado precisa de login no Git da máquina (o Package Manager usa o Git do sistema).
 
 **Embutido.** Copie a pasta do repositório para `SeuProjeto/Packages/com.chromehypercube.ai-capture/`. Útil para editar o pacote junto com o projeto; lembre de trazer as mudanças de volta para o repositório.
 
@@ -151,7 +151,23 @@ O pacote espera o Editor terminar de compilar ou importar, entra em Play Mode, a
 - **Última execução:** `<temp>/ai-capture/latest.txt` tem o caminho; **Tools → AI Capture → Open Last Output Folder** abre a pasta.
 - **Goldens:** `<projeto>/AICaptureGoldens/<scenarioId>/`, fora de `Assets/` (a Unity não importa as imagens). **Versione esta pasta.**
 
-**Limpeza automática** (1.7.0). As execuções são cópias de trabalho; o que vale fica nas goldens. Ao iniciar uma execução, o pacote mantém as **3 mais novas** de cada cenário e apaga as com **mais de 7 dias**. Uma execução aguardando aprovação fica até 30 dias, e a última execução nunca é apagada. Pastas e arquivos avulsos na raiz de `ai-capture` saem depois de 7 dias. Aprovar **todas** as capturas de uma execução apaga essa execução (as imagens já foram para as goldens); aprovar só uma parte a mantém.
+### Limpeza das capturas
+
+Capturas são cópias de trabalho; o que vale fica nas goldens. A limpeza roda sozinha **uma vez por sessão do Editor** e **antes de cada cenário**, e há um limite de peso (padrão: **500 MB**) para a pasta temporária e outro igual para as pastas de capturas do projeto. Acima dele, as imagens e os vídeos **mais antigos** são apagados.
+
+**Pasta temporária** (`<temp>/ai-capture`). Ficam as **3 execuções mais novas** de cada cenário, e as com **mais de 7 dias** saem. Uma execução aguardando aprovação fica até 30 dias, e a última execução nunca é apagada. Pastas e arquivos avulsos saem depois de 7 dias. O limite de peso vale por cima dessas regras. Aprovar **todas** as capturas de uma execução apaga essa execução (as imagens já foram para as goldens); aprovar só uma parte a mantém.
+
+**Pastas do projeto.** Muitos projetos guardam prints e vídeos de trabalho numa pasta própria (ex.: `Docs/screenshots`). Liste essas pastas em **Project Settings → AI Capture → Limpeza das capturas** para que entrem no limite, somadas. Com a lista vazia (padrão), nada é apagado do projeto.
+
+O limite de peso nunca toca em:
+
+- o que foi capturado há menos de 1 dia;
+- outros tipos de arquivo (zip, json, malhas…);
+- qualquer pasta que tenha um arquivo `.keep`, com tudo o que está dentro dela;
+- a última execução e as que aguardam aprovação;
+- `Assets`, `Packages`, `ProjectSettings`, `.git`, `AICaptureGoldens` e pastas fora do projeto, mesmo que estejam na lista.
+
+**Tools → AI Capture → Limpar capturas antigas…** mostra o que sairia e pede confirmação; `AICaptureAgentAPI.CleanCaptures()` devolve a mesma lista em JSON, e `CleanCaptures(true)` apaga.
 
 ---
 
@@ -231,6 +247,8 @@ O resumo de cena marca com `⚠ CANDIDATO A PREFAB` grupos de objetos soltos ent
 | Candidato a prefab (mínimo / máximo) | 15 / 200 | Tamanho dos grupos sugeridos |
 | Permitir referências externas | desligado | Ligado, a conversão só avisa das referências para fora do grupo em vez de recusar |
 | Pasta dos prefabs convertidos | `Assets/Prefabs/Converted` | Onde a conversão salva |
+| Pastas de capturas do projeto | — | Pastas que a [limpeza](#limpeza-das-capturas) mantém dentro do limite |
+| Limite (MB) | 500 | Quanto as capturas podem pesar: um limite para a pasta temporária e outro igual para as pastas do projeto, somadas |
 
 ---
 
@@ -252,6 +270,7 @@ Converter tem desfazer (Ctrl+Z) na cena, mas o `.prefab` criado continua no proj
 | `GetLastRunReport()` | Relatório da última execução |
 | `DeclareExpectedChange(cenário, captura, descrição, x, y, w, h)` | Declara uma mudança intencional |
 | `AcceptLastRunAsGolden(captura?)` | Aprova a última execução, inteira ou uma captura |
+| `CleanCaptures(apply)` | Lista as capturas antigas que passam do limite de peso; com `true`, apaga |
 | `ListPrefabCandidates()` | Candidatos da cena ativa, já analisados |
 | `AnalyzeForPrefab("Canvas/Settings")` | Riscos antes de converter; não altera nada |
 | `ConvertToPrefab("Canvas/Settings")` | Cria o prefab, salva a cena e atualiza o contexto |
@@ -266,6 +285,8 @@ Converter tem desfazer (Ctrl+Z) na cena, mas o `.prefab` criado continua no proj
 3. `RunScenario(...)`, esperar o Play Mode terminar e ler `GetLastRunReport()` e o `report.md`.
 4. `passed` = nada mudou na tela; `needs_approval` = mostre os recortes a uma pessoa; `failed` = mudou algo fora do declarado, corrija.
 5. A aprovação da golden é de uma pessoa (ou do agente revisor), nunca de quem fez a mudança.
+
+Capturas avulsas (um filme quadro a quadro, um antes e depois) vão em `<temp>/ai-capture/<nome>/<yyyyMMdd_HHmmss>/`: assim entram na mesma limpeza das execuções. Os quadros de um filme podem ser apagados assim que o vídeo estiver pronto.
 
 Para converter grupos em prefabs: gere a golden "antes", `ListPrefabCandidates()`, `AnalyzeForPrefab(...)`, `ConvertToPrefab(...)` e rode o cenário de novo: `passed` confirma que a conversão não mudou a tela.
 

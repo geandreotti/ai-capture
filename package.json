@@ -1,6 +1,6 @@
 {
   "name": "com.chromehypercube.ai-capture",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "displayName": "AI Capture & Visual Pipeline",
   "description": "Automated screenshot scenarios, visual regression with golden images, compact project context for AI agents, and safe agent-driven conversion of scene objects into prefabs.",
   "unity": "2022.3",

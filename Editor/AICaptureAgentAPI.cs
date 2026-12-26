@@ -99,6 +99,12 @@ namespace ChromeHypercube.AICapture
         }
 
         /// <summary>
+        /// Apaga as capturas mais antigas que passam do limite, na pasta temporária e nas pastas do projeto (Project Settings → AI Capture).
+        /// Com apply = false (padrão) não apaga nada: devolve o que sairia, por pasta.
+        /// </summary>
+        public static string CleanCaptures(bool apply = false) => Respond(JsonUtility.ToJson(RunRetention.Clean(apply), true));
+
+        /// <summary>
         /// Declares that a capture is EXPECTED to change (a UI edit was made on purpose). The next run lists it as awaiting
         /// approval instead of a regression. region (x, y, width, height, origin top-left) limits where the change may appear;
         /// leave width/height at 0 for "anywhere in the capture". capture "*" = every capture.

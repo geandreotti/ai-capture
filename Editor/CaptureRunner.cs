@@ -131,7 +131,7 @@ namespace ChromeHypercube.AICapture
             bool compare = SessionState.GetBool(KeyPendingCompare, true);
             bool exit = SessionState.GetBool(KeyPendingExit, false);
 
-            RunRetention.Prune(OutputRoot, LastOutputDir); // old runs are working copies: what matters is in AICaptureGoldens
+            RunRetention.Clean(true); // old captures are working copies: what matters is in AICaptureGoldens
             string outputDir = Path.Combine(OutputRoot, scenario.scenarioId,
                 DateTime.Now.ToString("yyyyMMdd_HHmmss") + "_" + locale);
 

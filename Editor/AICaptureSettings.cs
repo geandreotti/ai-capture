@@ -47,6 +47,12 @@ namespace ChromeHypercube.AICapture
         [Tooltip("Pasta (dentro de Assets) onde os prefabs criados pela conversão automática são salvos.")]
         public string prefabOutputFolder = "Assets/Prefabs/Converted";
 
+        [Tooltip("Pastas de capturas de trabalho do projeto, relativas à raiz (ex.: Docs/screenshots). Acima do limite, as imagens e os vídeos mais antigos são apagados sozinhos. Ficam: o que tem menos de 1 dia, outros tipos de arquivo e pastas com um arquivo .keep. Vazio = nada é apagado do projeto.")]
+        public List<string> captureFolders = new List<string>();
+
+        [Tooltip("Quanto as capturas podem pesar, em MB: um limite para a pasta temporária e outro igual para as pastas do projeto, somadas.")]
+        [Min(0)] public int capturesMaxMB = 500;
+
         public string ContextRoot =>
             Path.GetFullPath(Path.Combine(Application.dataPath, "..", string.IsNullOrWhiteSpace(contextFolder) ? "AIContext" : contextFolder));
 
@@ -120,6 +126,11 @@ namespace ChromeHypercube.AICapture
             EditorGUILayout.PropertyField(so.FindProperty(nameof(AICaptureSettings.allowExternalReferences)), new GUIContent("Permitir referências externas"));
             EditorGUILayout.PropertyField(so.FindProperty(nameof(AICaptureSettings.sceneCandidateThreshold)), new GUIContent("Mínimo p/ candidato a prefab"));
             EditorGUILayout.PropertyField(so.FindProperty(nameof(AICaptureSettings.prefabOutputFolder)), new GUIContent("Pasta dos prefabs convertidos"));
+
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Limpeza das capturas", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(so.FindProperty(nameof(AICaptureSettings.captureFolders)), new GUIContent("Pastas de capturas do projeto"), true);
+            EditorGUILayout.PropertyField(so.FindProperty(nameof(AICaptureSettings.capturesMaxMB)), new GUIContent("Limite (MB)"));
             if (EditorGUI.EndChangeCheck())
             {
                 so.ApplyModifiedPropertiesWithoutUndo();

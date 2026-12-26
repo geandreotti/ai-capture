@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0] - 2026-12-26
+- Limite de peso para as capturas (padrao 500 MB): acima dele, as imagens e os videos mais antigos sao apagados. Vale para `%TEMP%/ai-capture` e, com um limite igual, para as pastas de capturas do projeto listadas em Project Settings -> AI Capture (ex.: `Docs/screenshots`). Lista vazia (padrao) = nada e apagado do projeto. Ficam sempre: o que tem menos de 1 dia, outros tipos de arquivo, pastas com um arquivo `.keep`, a ultima execucao e as que aguardam aprovacao.
+- A limpeza roda tambem uma vez por sessao do Editor, e nao so ao iniciar um cenario.
+- Menu Tools -> AI Capture -> Limpar capturas antigas... (mostra o que sairia e pede confirmacao) e `AICaptureAgentAPI.CleanCaptures(apply)`.
+- Fix: pastas e arquivos avulsos dentro da pasta de um cenario (ex.: `trailer/film_01`) nunca saiam de `%TEMP%/ai-capture`; agora saem depois de 7 dias.
+- Primeiros testes do pacote (`Tests/Editor`).
+
 ## [1.7.0] - 2026-11-17
 - Limpeza automatica de `%TEMP%/ai-capture` (`RunRetention`): ao iniciar uma execucao, cada cenario guarda as 3 execucoes mais novas e apaga as com mais de 7 dias; execucao aguardando aprovacao (`needs_approval`) fica ate 30 dias; a ultima execucao nunca e apagada; pastas e arquivos avulsos na raiz saem depois de 7 dias.
 - `AcceptAsGolden` sem filtro apaga a execucao aprovada (as imagens ja estao em `AICaptureGoldens/`); aprovacao parcial (`onlyCapture`) mantem a execucao.
